@@ -24,11 +24,22 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { questions as QUESTIONS } from '../lib/questions';
 
+// --- Type Definitions ---
+interface ContactInfo {
+  email: string;
+  company: string;
+}
+
+interface ApiError {
+  message: string;
+}
+
 // --- Main Component ---
 
 export default function AssessmentPage() {
   const modules = Array.from(new Set(QUESTIONS.map((q) => q.module)));
   const [currentModuleIndex, setCurrentModuleIndex] = useState(0);
+  // FIX: Explicitly type answers to allow string keys and values (Record<string, string> is slightly safer than just string)
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
   // View States: 'assessment' -> 'gate' -> 'dashboard'
@@ -36,15 +47,18 @@ export default function AssessmentPage() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   // Lead Generation Data
-  const [contactInfo, setContactInfo] = useState({ email: '', company: '' });
+  // FIX: Use the ContactInfo interface
+  const [contactInfo, setContactInfo] = useState<ContactInfo>({ email: '', company: '' });
 
   // Hash & Crypto
-  const [reportHash, setReportHash] = useState<string | null>(null); (null);
+  // FIX: Explicitly type reportHash to be string OR null
+  const [reportHash, setReportHash] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   // AI & API
   const [apiKey, setApiKey] = useState('');
-  const [aiAnalysis, setAiAnalysis] = useState(null);
+  // FIX: Explicitly type aiAnalysis to be string OR null
+  const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const currentModule = modules[currentModuleIndex];
@@ -69,11 +83,13 @@ export default function AssessmentPage() {
 
   // --- Navigation & Logic ---
 
-  const handleChange = (id, value) => {
+  // FIX: Add explicit types to parameters 'id' and 'value'
+  const handleChange = (id: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleContactChange = (field, value) => {
+  // FIX: Add explicit types to parameters 'field' (keyof ContactInfo) and 'value'
+  const handleContactChange = (field: keyof ContactInfo, value: string) => {
     setContactInfo(prev => ({ ...prev, [field]: value }));
   };
 
@@ -147,7 +163,8 @@ export default function AssessmentPage() {
   const getNonCompliantQuestions = () => {
     return QUESTIONS.filter(q => {
       const val = answers[q.id];
-      if (q.options && q.options.includes("Yes") && val === "No") return true;
+      // FIX: Use optional chaining to check q.options before accessing its methods
+      if (q.options?.includes("Yes") && val === "No") return true;
       return false;
     });
   };
@@ -192,7 +209,8 @@ export default function AssessmentPage() {
       setAiAnalysis(data.choices[0].message.content);
     } catch (error) {
       console.error(error);
-      setAiAnalysis(`<p class="text-red-400">Error generating analysis: ${error.message}</p>`);
+      // FIX: Assert the 'error' is of type ApiError (or simply 'any') to access message, and use backticks for interpolation
+      setAiAnalysis(`<p class="text-red-400">Error generating analysis: ${(error as ApiError).message}</p>`);
     } finally {
       setIsAnalyzing(false);
     }
@@ -242,7 +260,8 @@ export default function AssessmentPage() {
     doc.setFillColor(226, 232, 240);
     doc.roundedRect(20, yPos, 170, 4, 1, 1, 'F');
     const overallColor = totalPercent >= 80 ? [16, 185, 129] : totalPercent >= 50 ? [234, 179, 8] : [239, 68, 68];
-    doc.setFillColor(...overallColor);
+    // FIX: Use 'as any' to allow spread argument in setFillColor due to library type conflict
+    (doc as any).setFillColor(...overallColor);
     doc.roundedRect(20, yPos, (170 * (totalPercent / 100)), 4, 1, 1, 'F');
 
     // Modules
@@ -284,7 +303,8 @@ export default function AssessmentPage() {
     });
 
     // Footer
-    const pageCount = doc.internal.getNumberOfPages();
+    // FIX: Use 'as any' for getNumberOfPages due to library type conflict
+    const pageCount = (doc.internal as any).getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i);
       doc.setFontSize(8);
@@ -579,11 +599,13 @@ export default function AssessmentPage() {
                   <div className="relative">
                     <select
                       className="w-full appearance-none bg-slate-950 border border-white/10 text-white rounded-lg p-4 pr-8 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all cursor-pointer hover:border-white/20"
+                      // FIX: The value should match the expected type (string)
                       value={answers[q.id] || ""}
                       onChange={(e) => handleChange(q.id, e.target.value)}
                     >
                       <option value="" disabled>Select an option...</option>
-                      {q.options.map((opt) => (
+                      {/* FIX: Use optional chaining here just to be safe, although question structure implies existence */}
+                      {q.options?.map((opt) => (
                         <option key={opt} value={opt}>{opt}</option>
                       ))}
                     </select>
