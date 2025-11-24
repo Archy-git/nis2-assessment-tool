@@ -1,6 +1,13 @@
 import React from 'react';
 import { ShieldCheck, FileText, ArrowRight, CheckCircle2, Lock, Activity } from 'lucide-react';
 
+// --- Interface for FeatureCard Props (FIX) ---
+interface FeatureCardProps {
+  icon: React.ReactElement; // Defines the icon as a React Element (e.g., <ShieldCheck />)
+  title: string;
+  description: string;
+}
+
 // --- Mock Components for the example (You can keep using your existing ones) ---
 const Header = () => (
   <nav className="fixed top-0 w-full z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
@@ -214,7 +221,7 @@ export default function Home() {
 }
 
 // Sub-component for Feature Cards to keep code clean
-function FeatureCard({ icon, title, description }) {
+function FeatureCard({ icon, title, description }: FeatureCardProps) {
   return (
     <div className="group p-8 bg-slate-950 border border-white/5 hover:border-indigo-500/30 transition-all duration-300 rounded-xl relative overflow-hidden">
       <div className="absolute top-0 right-0 p-3 opacity-0 group-hover:opacity-100 transition-opacity">
