@@ -29,7 +29,7 @@ import { questions as QUESTIONS } from '../lib/questions';
 export default function AssessmentPage() {
   const modules = Array.from(new Set(QUESTIONS.map((q) => q.module)));
   const [currentModuleIndex, setCurrentModuleIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState<Record<string, string>>({});
 
   // View States: 'assessment' -> 'gate' -> 'dashboard'
   const [viewState, setViewState] = useState('assessment');
@@ -39,7 +39,7 @@ export default function AssessmentPage() {
   const [contactInfo, setContactInfo] = useState({ email: '', company: '' });
 
   // Hash & Crypto
-  const [reportHash, setReportHash] = useState(null);
+  const [reportHash, setReportHash] = useState<string | null>(null); (null);
   const [copied, setCopied] = useState(false);
 
   // AI & API
